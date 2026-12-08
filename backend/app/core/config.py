@@ -7,6 +7,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     FRONTEND_URL: str = "http://localhost:3000"
 
+    GEMINI_API_KEY: str
+    GEMINI_CHAT_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+
     
     GOOGLE_CLIENT_ID: str
     GOOGLE_CLIENT_SECRET: str
