@@ -220,7 +220,7 @@ class CalendarAgentService:
 
             contents.append(types.Content(role="user", parts=fn_response_parts))
 
-        # Stream the final reply in clean chunks
+        
         if final_text:
             chunk_size = 24
             for i in range(0, len(final_text), chunk_size):
