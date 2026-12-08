@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +12,9 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str
     GEMINI_CHAT_MODEL: str = "gemini-3.5-flash-lite"
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
+    
+    MCP_API_KEY: str = ""
+    MCP_DEFAULT_USER_EMAIL: Optional[str] = None
 
     
     GOOGLE_CLIENT_ID: str
