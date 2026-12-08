@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { useChelaWorkspace } from "@/hooks/useChelaWorkspace";
 import { CalendarPanel } from "@/components/CalendarPanel";
+import { ChatPanel } from "@/components/ChatPanel";
 
 export default function HomePage() {
   const {
@@ -32,7 +33,7 @@ export default function HomePage() {
                 Chela
               </h1>
               <p className="text-xs text-zinc-400">
-                AI Scheduling Assistant · Google Calendar &amp; Preference Memory
+                AI Scheduling Assistant · Google Calendar & Preference Memory
               </p>
             </div>
           </div>
@@ -57,17 +58,10 @@ export default function HomePage() {
             />
           </section>
 
-          <section className="flex h-full items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-6 text-center lg:col-span-8">
-            <div className="max-w-md space-y-2">
-              <p className="text-sm font-medium text-zinc-200">
-                Streaming Chat Panel Next
-              </p>
-              <p className="text-xs text-zinc-400">
-                Auth &amp; Calendar state is wired up. Next step is connecting{" "}
-                <code className="text-indigo-300">POST /api/chat</code> SSE
-                events with live status pills and saved memory badges.
-              </p>
-            </div>
+          <section className="h-full lg:col-span-8">
+            <ChatPanel
+              onCalendarMutated={() => loadEvents({ upcomingOnly: true })}
+            />
           </section>
         </div>
       </div>

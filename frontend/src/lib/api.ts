@@ -33,6 +33,22 @@ export interface CalendarEventsResponse {
   count?: number;
 }
 
+export interface ChatStreamEvent {
+  type:
+    | "status"
+    | "tool_result"
+    | "token"
+    | "memory_saved"
+    | "done"
+    | "error"
+    | string;
+  message?: string;
+  content?: string;
+  tool?: string;
+  conversation_id?: string;
+  [key: string]: unknown;
+}
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -98,3 +114,65 @@ export const chelaApi = {
     );
   },
 };
+
+export async function streamChat(
+  params: { message: string; conversation_id?: string | null },
+  onEvent: (event: ChatStreamEvent) => void,
+  signal?: AbortSignal
+): Promise<void> {
+  const body: { message: string; conversation_id?: string } = {
+    message: params.message,
+  };
+  if (params.conversation_id) {
+    body.conversation_id = params.conversation_id;
+  }
+
+  const res = await fetch(`${API_BASE}/api/chat`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      const errBody = await res.json();
+      detail = errBody.detail || errBody.message || JSON.stringify(errBody);
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new ApiError(detail, res.status);
+  }
+
+  if (!res.body) {
+    throw new Error("Response stream body is empty.");
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() ?? "";
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data:")) continue;
+      const rawJson = trimmed.slice(5).trim();
+      if (!rawJson || rawJson === "[DONE]") continue;
+      try {
+        const parsed = JSON.parse(rawJson) as ChatStreamEvent;
+        onEvent(parsed);
+      } catch {
+        // ignore malformed partial JSON frame
+      }
+    }
+  }
+}
