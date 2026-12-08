@@ -7,6 +7,23 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     FRONTEND_URL: str = "http://localhost:3000"
 
+    
+    GOOGLE_CLIENT_ID: str
+    GOOGLE_CLIENT_SECRET: str
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/auth/google/callback"
+    GOOGLE_SCOPES: list[str] = [
+        "openid",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile",
+        "https://www.googleapis.com/auth/calendar",
+    ]
+
+   
+    SESSION_SECRET: str
+    SESSION_COOKIE_NAME: str = "chela_session"
+    SESSION_MAX_AGE_SECONDS: int = 60 * 60 * 24 * 7  
+    TOKEN_ENCRYPTION_KEY: str  
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
